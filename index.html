@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08111f">
+<title>QuakeLab | Smartphone Vibration Observatory</title>
+<style>
+:root{
+  --bg:#07101d;--panel:#101d30;--panel2:#0c1728;--line:#22334b;
+  --text:#eaf2ff;--muted:#91a4bd;--cyan:#55d9f4;--blue:#7197ff;
+  --green:#48d6a0;--amber:#ffca6a;--red:#ff7185;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 12% 0%,#142b49 0,transparent 35%),var(--bg);
+ color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:24px 18px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+ background:linear-gradient(135deg,#1b9dbb,#526dff);box-shadow:0 8px 28px #168db944;font-size:23px}
+h1{font-size:clamp(1.35rem,3vw,2rem);margin:0;letter-spacing:-.04em}
+.sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+.badge{border:1px solid #2b4662;color:#a8dff0;background:#10263a;padding:8px 12px;border-radius:999px;font-size:.78rem;white-space:nowrap}
+.hero{background:linear-gradient(115deg,#122b43,#13213a 60%,#1a2344);border:1px solid #29445e;
+ border-radius:22px;padding:22px;margin-bottom:16px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.hero h2{margin:0 0 7px;font-size:1.35rem}.hero p{margin:0;color:#b2c3d9;max-width:690px;line-height:1.55}
+.hero-mark{font-size:2.5rem;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:linear-gradient(180deg,#122137,#0e1a2c);border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}
+.controls{grid-column:span 12;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+button{border:0;border-radius:11px;padding:11px 16px;font-weight:700;cursor:pointer;color:#071321;background:var(--cyan)}
+button.secondary{background:#223650;color:var(--text);border:1px solid #38516f}
+button.warn{background:#ffca6a;color:#211706}
+button:disabled{opacity:.45;cursor:not-allowed}
+.status{margin-left:auto;color:var(--muted);font-size:.88rem}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#718096;margin-right:7px}
+.dot.live{background:var(--green);box-shadow:0 0 12px var(--green)}
+.metric{grid-column:span 3}
+.metric .label{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.metric .value{font-size:1.75rem;font-weight:750;letter-spacing:-.04em;margin:8px 0 2px}
+.metric .unit{font-size:.78rem;color:var(--muted)}
+.metric small{color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+h3{margin:0;font-size:1rem}
+.chart-card{grid-column:span 8}.side-card{grid-column:span 4}
+canvas{display:block;width:100%;height:260px;background:#081321;border:1px solid #1c3048;border-radius:12px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:.78rem;margin-top:10px}
+.key{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.reading{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #203149;color:var(--muted);font-size:.9rem}
+.reading strong{color:var(--text);font-variant-numeric:tabular-nums}
+.level{font-size:1.15rem;font-weight:750;margin:10px 0 5px}
+.levelbar{height:9px;background:#1d3048;border-radius:99px;overflow:hidden;margin:12px 0}
+.levelbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));transition:width .15s}
+.note{color:var(--muted);font-size:.8rem;line-height:1.5}
+.settings{grid-column:span 6}.method{grid-column:span 6}
+label{display:block;color:var(--muted);font-size:.82rem;margin:12px 0 6px}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+input[type=number]{width:90px;background:#081321;border:1px solid #30445e;color:var(--text);border-radius:8px;padding:7px}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+footer{color:#71849d;font-size:.78rem;line-height:1.6;margin-top:18px}
+@media(max-width:760px){.metric{grid-column:span 6}.chart-card,.side-card,.settings,.method{grid-column:span 12}.hero-mark{display:none}.status{width:100%;margin:4px 0 0}}
+@media(max-width:420px){.metric{grid-column:span 12}.wrap{padding:16px 12px 36px}.hero{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><div class="logo">〰</div><div><h1>QuakeLab</h1><div class="sub">Smartphone Vibration Observatory</div></div></div>
+ <div class="badge">LIVE SENSOR LAB · BETA</div>
+</header>
+
+<section class="hero">
+ <div><h2>Turn your phone into a motion laboratory.</h2>
+ <p>Explore real accelerometer readings, observe vibration signatures, and export measurements for your physics experiments. Place your phone on a stable surface and start monitoring.</p></div>
+ <div class="hero-mark">⌁</div>
+</section>
+
+<div class="grid">
+ <section class="card controls">
+  <button id="startBtn">▶ Start monitoring</button>
+  <button id="stopBtn" class="secondary" disabled>■ Stop</button>
+  <button id="calBtn" class="secondary" disabled>◎ Re-zero baseline</button>
+  <button id="csvBtn" class="warn" disabled>↓ Export CSV</button>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Ready — waiting for permission</span></div>
+ </section>
+
+ <section class="card metric"><div class="label">Resultant vibration</div><div class="value" id="resultant">0.000</div><div class="unit">m/s² · dynamic component</div></section>
+ <section class="card metric"><div class="label">Peak in session</div><div class="value" id="peak">0.000</div><div class="unit">m/s²</div></section>
+ <section class="card metric"><div class="label">RMS level</div><div class="value" id="rms">0.000</div><div class="unit">m/s² · recent window</div></section>
+ <section class="card metric"><div class="label">Sample rate</div><div class="value" id="rate">—</div><div class="unit">samples/second (approx.)</div></section>
+
+ <section class="card chart-card">
+  <div class="section-head"><h3>Live acceleration trace</h3><span class="note">Recent samples · time flows left to right</span></div>
+  <canvas id="plot" width="900" height="360" aria-label="Live acceleration graph"></canvas>
+  <div class="legend">
+   <span><i class="key" style="background:#55d9f4"></i>X axis</span>
+   <span><i class="key" style="background:#7197ff"></i>Y axis</span>
+   <span><i class="key" style="background:#48d6a0"></i>Z axis</span>
+   <span><i class="key" style="background:#ffca6a"></i>Resultant</span>
+  </div>
+ </section>
+
+ <section class="card side-card">
+  <div class="section-head"><h3>Live sensor channels</h3><span class="note">m/s²</span></div>
+  <div class="reading"><span>X acceleration</span><strong id="x">0.000</strong></div>
+  <div class="reading"><span>Y acceleration</span><strong id="y">0.000</strong></div>
+  <div class="reading"><span>Z acceleration</span><strong id="z">0.000</strong></div>
+  <div class="reading"><span>Samples collected</span><strong id="count">0</strong></div>
+  <div class="level" id="motionLevel">Waiting for data</div>
+  <div class="levelbar"><span id="levelBar"></span></div>
+  <p class="note" id="levelNote">Movement classification is an adjustable demonstration threshold, not an earthquake scale.</p>
+ </section>
+
+ <section class="card settings">
+  <div class="section-head"><h3>Detection settings</h3><span class="note">Adjust to your environment</span></div>
+  <div class="setting-row"><label for="threshold">Movement threshold</label><input id="threshold" type="number" min="0.05" max="10" step="0.05" value="1.20"></div>
+  <label for="smooth">Display smoothing <span id="smoothVal">0.25</span></label>
+  <input id="smooth" type="range" min="0" max="0.9" step="0.05" value="0.25">
+  <p class="note">A higher smoothing value makes the trace calmer but can hide brief, sharp movements. The threshold is applied to the filtered dynamic acceleration magnitude.</p>
+ </section>
+
+ <section class="card method">
+  <div class="section-head"><h3>How the measurement works</h3></div>
+  <p class="note"><b>1 · Sense:</b> the browser requests motion data from the phone's built-in accelerometer.</p>
+  <p class="note"><b>2 · Separate:</b> if the browser supplies acceleration including gravity, a slowly changing baseline is estimated and subtracted.</p>
+  <p class="note"><b>3 · Calculate:</b> resultant dynamic acceleration is calculated as √(ax² + ay² + az²).</p>
+  <p class="note"><b>4 · Visualize:</b> the three axes and resultant are plotted and can be exported as CSV.</p>
+  <p class="note">Sensor availability, sampling rate, noise and accuracy vary by phone and browser.</p>
+ </section>
+</div>
+
+<footer>
+Research and learning tool only. This phone-based detector measures motion of the phone itself; it is not a calibrated seismometer, earthquake early-warning system, or instrument for diagnosing building safety. For meaningful ground-vibration experiments, secure the phone to a stable test surface and document the setup.
+</footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = $("plot"), ctx = canvas.getContext("2d");
+const MAX_POINTS = 180;
+let running = false, rows = [], points = [];
+let gravity = {x:0,y:0,z:0}, gravityReady = false;
+let smooth = {x:0,y:0,z:0}, lastTime = 0, lastRateTime = 0, rateCount = 0;
+let peak = 0, sumSquares = 0, rmsCount = 0, lastRms = [];
+let sourceLabel = "";
+
+function setStatus(message, live=false) {
+  $("status").textContent = message;
+  $("dot").classList.toggle("live", live);
+}
+function fmt(v) { return Number.isFinite(v) ? v.toFixed(3) : "—"; }
+
+async function startSensor() {
+  if (running) return;
+  if (!window.isSecureContext) {
+    setStatus("HTTPS is required. Open the deployed HTTPS site.");
+    return;
+  }
+  if (!("DeviceMotionEvent" in window)) {
+    setStatus("This browser does not expose motion sensor data.");
+    return;
+  }
+  try {
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      const permission = await DeviceMotionEvent.requestPermission();
+      if (permission !== "granted") {
+        setStatus("Motion permission was not granted.");
+        return;
+      }
+    }
+    running = true;
+    gravityReady = false;
+    lastTime = performance.now();
+    lastRateTime = lastTime;
+    rateCount = 0;
+    window.addEventListener("devicemotion", onMotion, {passive:true});
+    $("startBtn").disabled = true;
+    $("stopBtn").disabled = false;
+    $("calBtn").disabled = false;
+    $("csvBtn").disabled = rows.length === 0;
+    setStatus("Monitoring — move the phone gently to test.", true);
+  } catch (err) {
+    setStatus("Could not start sensor: " + err.message);
+  }
+}
+function stopSensor() {
+  running = false;
+  window.removeEventListener("devicemotion", onMotion);
+  $("startBtn").disabled = false;
+  $("stopBtn").disabled = true;
+  $("calBtn").disabled = true;
+  setStatus("Monitoring stopped.");
+}
+function rezero() {
+  gravityReady = false;
+  smooth = {x:0,y:0,z:0};
+  setStatus("Baseline reset — hold the phone still briefly.", running);
+}
+function onMotion(event) {
+  if (!running) return;
+  const now = performance.now();
+  const dt = Math.max(0.005, Math.min(0.25, (now-lastTime)/1000));
+  lastTime = now;
+  let ax, ay, az;
+  const direct = event.acceleration;
+  const withGravity = event.accelerationIncludingGravity;
+
+  if (direct && [direct.x,direct.y,direct.z].every(v => v !== null && Number.isFinite(v))) {
+    ax = direct.x; ay = direct.y; az = direct.z;
+    sourceLabel = "browser linear acceleration";
+  } else if (withGravity && [withGravity.x,withGravity.y,withGravity.z].every(v => v !== null && Number.isFinite(v))) {
+    const raw = {x:withGravity.x,y:withGravity.y,z:withGravity.z};
+    if (!gravityReady) {
+      gravity = {...raw};
+      gravityReady = true;
+    }
+    // Time-adjusted low-pass gravity estimate; subtract it to approximate dynamic acceleration.
+    const tau = 0.8;
+    const alpha = Math.exp(-dt/tau);
+    gravity.x = alpha*gravity.x + (1-alpha)*raw.x;
+    gravity.y = alpha*gravity.y + (1-alpha)*raw.y;
+    gravity.z = alpha*gravity.z + (1-alpha)*raw.z;
+    ax = raw.x-gravity.x; ay = raw.y-gravity.y; az = raw.z-gravity.z;
+    sourceLabel = "gravity-compensated estimate";
+  } else {
+    setStatus("Browser reports no usable acceleration values.", true);
+    return;
+  }
+
+  const s = Number($("smooth").value);
+  smooth.x = s*smooth.x + (1-s)*ax;
+  smooth.y = s*smooth.y + (1-s)*ay;
+  smooth.z = s*smooth.z + (1-s)*az;
+  const x=smooth.x, y=smooth.y, z=smooth.z;
+  const mag=Math.sqrt(x*x+y*y+z*z);
+  const threshold=Math.max(0.01, Number($("threshold").value)||1.2);
+
+  $("x").textContent=fmt(x); $("y").textContent=fmt(y); $("z").textContent=fmt(z);
+  $("resultant").textContent=fmt(mag);
+  peak=Math.max(peak,mag);
+  $("peak").textContent=fmt(peak);
+  lastRms.push(mag*mag);
+  if(lastRms.length>60) lastRms.shift();
+  const rms=Math.sqrt(lastRms.reduce((a,b)=>a+b,0)/lastRms.length);
+  $("rms").textContent=fmt(rms);
+  $("count").textContent=String(rows.length+1);
+
+  const ratio=Math.min(1,mag/(threshold*2.5));
+  $("levelBar").style.width=(ratio*100)+"%";
+  if(mag>=threshold*2) $("motionLevel").textContent="Strong movement detected";
+  else if(mag>=threshold) $("motionLevel").textContent="Movement detected";
+  else $("motionLevel").textContent="Low movement";
+  $("levelNote").textContent="Threshold: "+threshold.toFixed(2)+" m/s² · Source: "+sourceLabel;
+
+  const elapsed=(now-startTime)/1000;
+  const record={time:elapsed.toFixed(4),x,y,z,magnitude:mag};
+  rows.push(record);
+  points.push({x,y,z,m:mag});
+  if(points.length>MAX_POINTS) points.shift();
+  drawGraph();
+
+  rateCount++;
+  if(now-lastRateTime>=1000) {
+    $("rate").textContent=String(Math.round(rateCount*1000/(now-lastRateTime)));
+    rateCount=0; lastRateTime=now;
+  }
+}
+let startTime=0;
+const originalStart=startSensor;
+startSensor=async function(){ startTime=performance.now(); await originalStart(); };
+
+function drawGraph() {
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle="#081321";ctx.fillRect(0,0,w,h);
+  const mid=h/2, scale=26;
+  ctx.strokeStyle="#1b3048";ctx.lineWidth=1;
+  for(let i=0;i<=6;i++){const yy=i*h/6;ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();}
+  ctx.beginPath();ctx.strokeStyle="#40536c";ctx.moveTo(0,mid);ctx.lineTo(w,mid);ctx.stroke();
+  const series=[["x","#55d9f4"],["y","#7197ff"],["z","#48d6a0"],["m","#ffca6a"]];
+  series.forEach(([key,color])=>{
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;
+    points.forEach((p,i)=>{
+      const px=i*(w-12)/Math.max(1,MAX_POINTS-1)+6;
+      const py=Math.max(4,Math.min(h-4,mid-p[key]*scale));
+      if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    });
+    ctx.stroke();
+  });
+}
+function exportCSV() {
+  if(!rows.length)return;
+  const header="time_s,ax_m_s2,ay_m_s2,az_m_s2,resultant_m_s2";
+  const lines=rows.map(r=>[r.time,r.x,r.y,r.z,r.magnitude].join(","));
+  const blob=new Blob([[header,...lines].join("\n")],{type:"text/csv"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="QuakeLab_measurements.csv";a.click();
+  URL.revokeObjectURL(url);
+}
+function resetAll() {
+  rows=[];points=[];peak=0;lastRms=[];
+  $("peak").textContent="0.000";$("rms").textContent="0.000";
+  $("resultant").textContent="0.000";$("count").textContent="0";$("rate").textContent="—";
+  $("x").textContent="0.000";$("y").textContent="0.000";$("z").textContent="0.000";
+  $("motionLevel").textContent="Waiting for data";$("levelBar").style.width="0%";
+  $("csvBtn").disabled=true;drawGraph();
+}
+$("startBtn").addEventListener("click",startSensor);
+$("stopBtn").addEventListener("click",stopSensor);
+$("calBtn").addEventListener("click",rezero);
+$("csvBtn").addEventListener("click",exportCSV);
+$("smooth").addEventListener("input",()=>{$("smoothVal").textContent=Number($("smooth").value).toFixed(2);});
+$("threshold").addEventListener("change",()=>{if(rows.length)$("levelNote").textContent="Threshold updated to "+Number($("threshold").value).toFixed(2)+" m/s².";});
+const observer=new MutationObserver(()=>{$("csvBtn").disabled=rows.length===0;});
+observer.observe($("count"),{childList:true});
+drawGraph();
+</script>
+</body>
+</html>
